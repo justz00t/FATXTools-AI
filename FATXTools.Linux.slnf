@@ -1,0 +1,12 @@
+{
+  "solution": {
+    "path": "FATXTools.sln",
+    "projects": [
+      "FATX\\FATX.csproj",
+      "FATX.AI\\FATX.AI.csproj",
+      "FATX.Testing\\FATX.Testing.csproj",
+      "FATX.Tests\\FATX.Tests.csproj",
+      "FATXTools.Cli\\FATXTools.Cli.csproj"
+    ]
+  }
+}

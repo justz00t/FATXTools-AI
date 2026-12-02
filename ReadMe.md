@@ -85,6 +85,37 @@ Optional arguments: `--image <path>` opens an image at start-up (otherwise Claud
 
 Tools: `open_image`, `list_partitions`, `run_metadata_analysis`, `set_chain_strategy`, `list_files`, `find_executables`, `find_game_builds`, `inspect_file`, `run_file_carver`, `list_carved`, `hex_dump`, `recover_files`. Images are opened read-only and files are only written below the output folder. Scanning a large drive can take a few minutes per call.
 
+# Linux
+
+The core library, the command line tool and the MCP server run on Linux (x64). The WinForms GUI is Windows-only for now.
+
+**Download**: the `fatxtools-linux-x64` CI artifact contains a standalone `fatxtools` binary (no .NET install needed):
+
+```bash
+tar -xzf fatxtools-linux-x64.tar.gz
+./fatxtools info /path/to/xbox.img
+```
+
+**Build from source** (.NET 8 SDK): `FATXTools.Linux.slnf` contains every project except the Windows GUI.
+
+```bash
+dotnet build FATXTools.Linux.slnf -c Release
+dotnet test FATXTools.Linux.slnf -c Release
+dotnet publish FATXTools.Cli -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o publish
+```
+
+**Drives**: `fatxtools devices` lists drives (`/dev/sdX`, `/dev/nvmeXnY`); reading them needs root or membership in the `disk` group. Drives are opened read-only.
+
+```bash
+sudo ./fatxtools dump /dev/sdb xbox360.imgc
+```
+
+**MCP with Claude Code on Linux**:
+
+```bash
+claude mcp add fatxtools -- /opt/fatxtools/fatxtools mcp --out ~/xbox-recovered
+```
+
 # Screenshots
 ![](Screenshots/FATXTools_2020-10-26_11-03-21.png)
 ![](Screenshots/FATXTools_2020-10-26_11-04-26.png)

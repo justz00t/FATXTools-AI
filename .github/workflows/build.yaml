@@ -38,7 +38,7 @@ jobs:
     - name: Execute unit tests
       shell: pwsh
       run: |
-        dotnet test 2>&1 | Tee-Object -FilePath test.log
+        dotnet test FATXTools.sln 2>&1 | Tee-Object -FilePath test.log
         $code = $LASTEXITCODE
         # Show the outcome on the run page.
         "### Unit tests" >> $env:GITHUB_STEP_SUMMARY
@@ -64,3 +64,49 @@ jobs:
       with:
         name: FATXTools-Release
         path: FATXTools/bin/Release/
+
+  # Cross-platform parts (core library, CLI / MCP server, tests) on Linux.
+  # The WinForms GUI is Windows-only and excluded by FATXTools.Linux.slnf.
+  build-linux:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0
+
+    - name: Build
+      run: dotnet build FATXTools.Linux.slnf -c Release
+
+    - name: Execute unit tests
+      run: |
+        set -o pipefail
+        dotnet test FATXTools.Linux.slnf -c Release --no-build 2>&1 | tee test.log
+        code=${PIPESTATUS[0]}
+        {
+          echo "### Unit tests (Linux)"
+          echo '```'
+          grep -E 'Passed!|Failed!|\[FAIL\]|error ' test.log | head -60
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+        grep -E '\[FAIL\]' test.log | head -20 | sed 's/^ */::error::/'
+        exit $code
+
+    - name: Publish fatxtools (linux-x64)
+      run: |
+        dotnet publish FATXTools.Cli -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o publish/cli
+        # Smoke test: the binary starts and answers an MCP initialize request.
+        echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+          | publish/cli/fatxtools mcp | grep -q '"serverInfo"'
+        # A tarball keeps the executable bit (zip artifacts drop it).
+        tar -czf fatxtools-linux-x64.tar.gz -C publish/cli fatxtools
+
+    - name: Upload fatxtools (linux-x64)
+      uses: actions/upload-artifact@v4
+      with:
+        name: fatxtools-linux-x64
+        path: fatxtools-linux-x64.tar.gz
