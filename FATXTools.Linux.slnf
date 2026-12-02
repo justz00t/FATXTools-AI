@@ -6,7 +6,9 @@
       "FATX.AI\\FATX.AI.csproj",
       "FATX.Testing\\FATX.Testing.csproj",
       "FATX.Tests\\FATX.Tests.csproj",
-      "FATXTools.Cli\\FATXTools.Cli.csproj"
+      "FATXTools.Cli\\FATXTools.Cli.csproj",
+      "FATXTools.Avalonia\\FATXTools.Avalonia.csproj",
+      "FATXTools.Avalonia.Tests\\FATXTools.Avalonia.Tests.csproj"
     ]
   }
 }

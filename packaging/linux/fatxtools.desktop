@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=FATXTools
+Comment=Recover deleted files from Xbox and Xbox 360 drives and images
+Exec=fatxtools-gui %f
+Icon=fatxtools
+Terminal=false
+Categories=Utility;System;Filesystem;
+MimeType=application/x-raw-disk-image;

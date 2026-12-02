@@ -87,33 +87,42 @@ Tools: `open_image`, `list_partitions`, `run_metadata_analysis`, `set_chain_stra
 
 # Linux
 
-The core library, the command line tool and the MCP server run on Linux (x64). The WinForms GUI is Windows-only for now.
+FATXTools runs on Linux (x64): a desktop GUI (`fatxtools-gui`, built with Avalonia UI), the command line tool and the MCP server (`fatxtools`). The original WinForms GUI stays Windows-only; the new GUI also runs on Windows (`fatxtools-gui.exe` in the `fatxtools-win-x64` artifact).
 
-**Download**: the `fatxtools-linux-x64` CI artifact contains a standalone `fatxtools` binary (no .NET install needed):
+**Install**: download the `fatxtools-linux-x64` CI artifact (standalone binaries, no .NET install needed):
 
 ```bash
 tar -xzf fatxtools-linux-x64.tar.gz
-./fatxtools info /path/to/xbox.img
+cd fatxtools-linux-x64
+./install.sh            # current user (~/.local); ./install.sh --system for /usr/local
+fatxtools-gui           # or start "FATXTools" from the application menu
 ```
 
-**Build from source** (.NET 8 SDK): `FATXTools.Linux.slnf` contains every project except the Windows GUI.
+The GUI needs an X11 or XWayland session and the usual desktop libraries (fontconfig, libICE, libSM), which desktop distributions already have.
+
+**What the GUI does**: open an image (`.img`, `.bin`, `.imgc`; drag and drop or *File → Open Image*) or a drive (*File → Open Drive*), browse active and deleted files (deleted rows are tinted green to red by how intact they are), *Find deleted files*, *Carve files*, identify/verify executables, repair the cluster chain of a deleted executable, recover selected or all deleted files, and *Claude → Use with Claude (MCP)* shows the configuration for Claude Desktop / Claude Code.
+
+**Drives**: `fatxtools devices` (or *File → Open Drive*) lists drives (`/dev/sdX`, `/dev/nvmeXnY`). Reading them needs root or membership in the `disk` group (`sudo usermod -aG disk $USER`, then log in again). Drives are opened read-only and can be analyzed directly or dumped:
+
+```bash
+sudo fatxtools info /dev/sdb
+sudo fatxtools dump /dev/sdb xbox360.imgc
+```
+
+**Build from source** (.NET 8 SDK): `FATXTools.Linux.slnf` contains every project except the Windows-only WinForms GUI.
 
 ```bash
 dotnet build FATXTools.Linux.slnf -c Release
 dotnet test FATXTools.Linux.slnf -c Release
+dotnet run --project FATXTools.Avalonia -- /path/to/xbox.img
+dotnet publish FATXTools.Avalonia -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 dotnet publish FATXTools.Cli -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o publish
-```
-
-**Drives**: `fatxtools devices` lists drives (`/dev/sdX`, `/dev/nvmeXnY`); reading them needs root or membership in the `disk` group. Drives are opened read-only.
-
-```bash
-sudo ./fatxtools dump /dev/sdb xbox360.imgc
 ```
 
 **MCP with Claude Code on Linux**:
 
 ```bash
-claude mcp add fatxtools -- /opt/fatxtools/fatxtools mcp --out ~/xbox-recovered
+claude mcp add fatxtools -- ~/.local/bin/fatxtools mcp --out ~/xbox-recovered
 ```
 
 # Screenshots

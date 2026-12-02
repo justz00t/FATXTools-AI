@@ -50,7 +50,9 @@ jobs:
       
     # Standalone command line / MCP server
     - name: Publish fatxtools.exe
-      run: dotnet publish FATXTools.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/cli
+      run: |
+        dotnet publish FATXTools.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/cli
+        dotnet publish FATXTools.Avalonia -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/cli
 
     - name: Upload fatxtools.exe
       uses: actions/upload-artifact@v4
@@ -98,12 +100,15 @@ jobs:
 
     - name: Publish fatxtools (linux-x64)
       run: |
-        dotnet publish FATXTools.Cli -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o publish/cli
-        # Smoke test: the binary starts and answers an MCP initialize request.
+        dotnet publish FATXTools.Cli -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o publish/linux
+        dotnet publish FATXTools.Avalonia -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/linux
+        rm -f publish/linux/*.pdb
+        cp packaging/linux/* publish/linux/
+        # Smoke test: the CLI starts and answers an MCP initialize request.
         echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
-          | publish/cli/fatxtools mcp | grep -q '"serverInfo"'
-        # A tarball keeps the executable bit (zip artifacts drop it).
-        tar -czf fatxtools-linux-x64.tar.gz -C publish/cli fatxtools
+          | publish/linux/fatxtools mcp | grep -q '"serverInfo"'
+        # A tarball keeps the executable bits (zip artifacts drop them).
+        tar -czf fatxtools-linux-x64.tar.gz -C publish linux --transform 's,^linux,fatxtools-linux-x64,'
 
     - name: Upload fatxtools (linux-x64)
       uses: actions/upload-artifact@v4

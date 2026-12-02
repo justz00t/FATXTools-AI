@@ -15,6 +15,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FATX.AI", "FATX.AI\FATX.AI.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FATXTools.Cli", "FATXTools.Cli\FATXTools.Cli.csproj", "{5F8B0349-3A47-449E-907B-8E2042101634}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FATXTools.Avalonia", "FATXTools.Avalonia\FATXTools.Avalonia.csproj", "{168661D0-64BB-4E1E-9480-2AB3CC73DB76}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FATXTools.Avalonia.Tests", "FATXTools.Avalonia.Tests\FATXTools.Avalonia.Tests.csproj", "{C2704D0F-B836-41CE-97A6-8D854BC3325B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +49,14 @@ Global
 		{5F8B0349-3A47-449E-907B-8E2042101634}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5F8B0349-3A47-449E-907B-8E2042101634}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5F8B0349-3A47-449E-907B-8E2042101634}.Release|Any CPU.Build.0 = Release|Any CPU
+		{168661D0-64BB-4E1E-9480-2AB3CC73DB76}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{168661D0-64BB-4E1E-9480-2AB3CC73DB76}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{168661D0-64BB-4E1E-9480-2AB3CC73DB76}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{168661D0-64BB-4E1E-9480-2AB3CC73DB76}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2704D0F-B836-41CE-97A6-8D854BC3325B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2704D0F-B836-41CE-97A6-8D854BC3325B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2704D0F-B836-41CE-97A6-8D854BC3325B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2704D0F-B836-41CE-97A6-8D854BC3325B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
