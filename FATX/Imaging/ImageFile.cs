@@ -8,12 +8,16 @@ namespace FATX.Imaging
     public static class ImageFile
     {
         /// <summary>
-        /// Opens a raw image or an HDD Raw Copy Tool compressed image
+        /// Opens a physical drive, a raw image or an HDD Raw Copy Tool compressed image
         /// (".imgc", detected by content) read-only. Either way the returned
         /// stream reads as the raw drive.
         /// </summary>
         public static Stream OpenRead(string path)
         {
+            // Physical drives: "\\.\PhysicalDrive1" on Windows, "/dev/sdb" on Linux.
+            if (PhysicalDiskSource.IsDevicePath(path))
+                return PhysicalDiskSource.OpenStream(path);
+
             var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 0x10000);
             try
             {

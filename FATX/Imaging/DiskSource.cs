@@ -109,7 +109,7 @@ namespace FATX.Imaging
     public class PhysicalDiskSource : StreamDiskSource
     {
         private PhysicalDiskSource(Stream stream, DiskInfo info)
-            : base(new FixedLengthStream(stream, info.Length), info.Path, info.SectorSize)
+            : base(stream, info.Path, info.SectorSize)
         {
             Length = info.Length;
             Model = info.Model;
@@ -126,6 +126,23 @@ namespace FATX.Imaging
         /// Opens a drive for reading. Needs administrator / root rights.
         /// </summary>
         public static PhysicalDiskSource Open(string path)
+        {
+            var (stream, info) = OpenRaw(path);
+            return new PhysicalDiskSource(stream, info);
+        }
+
+        /// <summary>
+        /// Opens a drive as a seekable read-only stream for analysis (mounting,
+        /// scanning, recovery). Reads are sector aligned and cached, so the
+        /// stream accepts reads of any size at any offset.
+        /// </summary>
+        public static Stream OpenStream(string path)
+        {
+            var (stream, info) = OpenRaw(path);
+            return new SectorAlignedStream(stream, info.Length, info.SectorSize > 0 ? info.SectorSize : 512);
+        }
+
+        private static (Stream stream, DiskInfo info) OpenRaw(string path)
         {
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
@@ -148,14 +165,24 @@ namespace FATX.Imaging
 
                 // Raw device reads are not cached by Windows; a FileStream
                 // buffer would only add a copy.
-                return new PhysicalDiskSource(new FileStream(handle, FileAccess.Read, 1, false), info);
+                return (new FixedLengthStream(new FileStream(handle, FileAccess.Read, 1, false), info.Length), info);
             }
             else
             {
                 var info = LinuxQuery(path);
                 if (info.Length <= 0)
                     throw new IOException($"Cannot determine the size of {path}.");
-                return new PhysicalDiskSource(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1), info);
+                FileStream file;
+                try
+                {
+                    file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    throw new IOException($"Access to {path} was denied. Run as root (sudo) or add your user to the 'disk' group.");
+                }
+                // Block devices report a length of 0; use the drive geometry.
+                return (new FixedLengthStream(file, info.Length), info);
             }
         }
 

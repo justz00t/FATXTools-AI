@@ -60,13 +60,18 @@ namespace FATX.AI
             new ToolDefinition
             {
                 Name = "open_image",
-                Description = "Open an Xbox / Xbox 360 hard drive image (raw .img/.bin dump, or an HDD Raw Copy Tool compressed .imgc image) read-only. Must be called before the other tools unless the server was started with an image. Optionally sets the folder recovered files are written to.",
+                Description = "Open an Xbox / Xbox 360 hard drive image (raw .img/.bin dump, or an HDD Raw Copy Tool compressed .imgc image) or a physical drive (\\\\.\\PhysicalDriveN on Windows, /dev/sdX on Linux, see list_devices; needs Administrator/root) read-only. Must be called before the other tools unless the server was started with an image. Optionally sets the folder recovered files are written to.",
                 Properties =
                 {
-                    ["path"] = new Dictionary<string, object> { ["type"] = "string", ["description"] = "Full path of the image file, e.g. E:\\Xbox\\xnaxdk.img." },
+                    ["path"] = new Dictionary<string, object> { ["type"] = "string", ["description"] = "Full path of the image file (e.g. E:\\Xbox\\xnaxdk.img) or drive (e.g. /dev/sdb) as listed by list_devices." },
                     ["output_directory"] = new Dictionary<string, object> { ["type"] = "string", ["description"] = "Folder for recovered files (default: Documents\\FATXTools Recovered)." },
                 },
                 Required = { "path" },
+            },
+            new ToolDefinition
+            {
+                Name = "list_devices",
+                Description = "List the physical drives of this computer (path, size, model, removable) so an Xbox drive connected over USB/SATA can be opened directly with open_image.",
             },
         };
 
@@ -201,7 +206,18 @@ namespace FATX.AI
             try
             {
                 string text;
-                if (name == "open_image")
+                if (name == "list_devices")
+                {
+                    var disks = FATX.Imaging.PhysicalDiskSource.ListDisks().Select(d => new
+                    {
+                        path = d.Path,
+                        size_gb = Math.Round(d.Length / 1e9, 1),
+                        model = d.Model,
+                        removable = d.Removable,
+                    });
+                    text = JsonSerializer.Serialize(disks, WriteOptions);
+                }
+                else if (name == "open_image")
                 {
                     var path = args.TryGetProperty("path", out var p) ? p.GetString() : null;
                     if (string.IsNullOrWhiteSpace(path))
